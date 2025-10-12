@@ -1,0 +1,8 @@
+# Running
+
+1. Install node/pnpm (`brew install node pnpm`)
+1. `cd $PROJECT_ROOT/server-prototype`
+1. `pnpm i`
+1. `pnpm dev`
+
+Note: You need to hard refresh page on code changes; didn't figure out how to fix that issue

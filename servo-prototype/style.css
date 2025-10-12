@@ -1,0 +1,42 @@
+body {
+    display: flex;
+    justify-content: center;
+    flex-direction: row;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+    background-color: #f0f0f0;
+    gap: 20px;
+}
+
+#servo-container {
+    position: relative;
+}
+
+#servo-bg {
+    width: 200px;
+    height: 300px;
+    background-color: #ccc;
+    position: relative;
+}
+
+#servo-arm-container {
+    position: relative;
+    width: 10px;
+    height: 100px;
+    transform: rotate(-135deg);
+    bottom: 175px;
+    left: 95px;
+    transform-origin: bottom center;
+}
+
+#servo-arm1,
+#servo-arm2,
+#servo-arm3,
+#servo-arm4 {
+    width: 10px;
+    height: 100px;
+    background-color: #333;
+    position: absolute;
+    transform-origin: bottom center;
+}
