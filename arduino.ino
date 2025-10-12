@@ -1,28 +1,34 @@
 #include <Servo.h>
 
-float angle_to_ms(float angle) {
+Servo myservo;
+
+float angle_to_ms(float angle)
+{
   const int top = 2500;
   const int bottom = 500;
   const float per_angle = (top - bottom) / 270.0;
-  return bottom + per_angle * angle;    
+  return bottom + per_angle * angle;
 }
 
-void setup() {
-  myservo.attach(9);  // attaches the servo on pin 9 to the servo object
-
+void setup()
+{
+  myservo.attach(9); // attaches the servo on pin 9 to the servo object
 }
 
-void loop() {
+void loop()
+{
   int start = 0;
   int end = 270;
   int step_delay_ms = 1;
 
-  for (int pos = angle_to_ms(start); pos <= angle_to_ms(end); pos += 1) {
+  for (int pos = angle_to_ms(start); pos <= angle_to_ms(end); pos += 1)
+  {
     myservo.writeMicroseconds(pos);
     delay(step_delay_ms);
   }
 
-  for (int pos = angle_to_ms(end-1); pos >= angle_to_ms(start); pos -= 1) {
+  for (int pos = angle_to_ms(end - 1); pos >= angle_to_ms(start); pos -= 1)
+  {
     myservo.writeMicroseconds(pos);
     delay(step_delay_ms);
   }
