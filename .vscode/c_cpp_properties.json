@@ -8,6 +8,7 @@
             ],
             "forcedInclude": [
                 "~/Library/Arduino15/packages/arduino/hardware/renesas_uno/1.5.1/cores/arduino/api/Common.h",
+                "~/Library/Arduino15/packages/arduino/hardware/renesas_uno/1.5.1/cores/arduino/Arduino.h"
             ],
             "defines": [],
             "compilerPath": "/usr/bin/clang",
