@@ -11,3 +11,6 @@ fi
 arduino-cli core update-index
 arduino-cli core install arduino:renesas_uno
 echo "Installed arduino:renesas_uno."
+
+arduino-cli lib install Servo
+echo "Installed Servo library."
