@@ -63,124 +63,51 @@ void loop()
 {
   // CONFIG VARS
   const int MAX_ANGLE = 270; // degrees
-  int MAX_SPEED = 1000;      // higher is slower
-  int SERVO_DELAY = 2;       // figure out based on physical testing
+  const int MAX_SPEED = 1000; // higher is slower
+  const int SERVO_DELAY = 2;  // ms, tune based on physical testing
 
-  int speedFactor1 = 1; // 1 is normal speed, 2 is double speed, etc
-  int speedFactor2 = 2;
-  int speedFactor3 = 3;
-  int speedFactor4 = 2;
+  struct ServoState
+  {
+    int tick;
+    bool resting;
+    int restTick;
+    DS3240Servo *servo;
+    int speedFactor;
+    int deadTime;
+  };
 
-  int tick1 = 0;
-  int tick2 = 10;
-  int tick3 = 20;
-  int tick4 = 30;
+  ServoState servoStates[4] = {
+      {0, false, 0, &myservo1, 1, 100},
+      {10, false, 0, &myservo2, 2, 75},
+      {20, false, 0, &myservo3, 3, 50},
+      {30, false, 0, &myservo4, 2, 125}};
 
-  int servo1DeadTime = 100; // ticks
-  int servo2DeadTime = 75;  // ticks
-  int servo3DeadTime = 50;  // ticks
-  int servo4DeadTime = 125; // ticks
-
-  // FUNCTIONAL VARS
-  bool servo1Resting = false;
-  bool servo2Resting = false;
-  bool servo3Resting = false;
-  bool servo4Resting = false;
-
-  int servo1RestTick = 0;
-  int servo2RestTick = 0;
-  int servo3RestTick = 0;
-  int servo4RestTick = 0;
   while (true)
   {
-    // Servo 1 resting logic
-    if (servo1Resting)
+    for (int i = 0; i < 4; ++i)
     {
-      servo1RestTick++;
-      if (servo1RestTick >= servo1DeadTime)
+      ServoState &state = servoStates[i];
+      if (state.resting)
       {
-        servo1Resting = false;
-        servo1RestTick = 0;
+        state.restTick++;
+        if (state.restTick >= state.deadTime)
+        {
+          state.resting = false;
+          state.restTick = 0;
+        }
+      }
+      else
+      {
+        float norm = (float)state.tick / (float)MAX_SPEED;
+        float angle = wiggleByBearing(MAX_ANGLE, 90, norm);
+        state.servo->writeAngle(angle);
+        state.tick = (state.tick + state.speedFactor) % MAX_SPEED;
+        if (state.tick <= state.speedFactor)
+        {
+          state.resting = true;
+        }
       }
     }
-    else
-    {
-      float norm1 = (float)tick1 / (float)MAX_SPEED;
-      float angle1 = wiggleByBearing(MAX_ANGLE, 90, norm1);
-      myservo1.writeAngle(angle1);
-      tick1 = (tick1 + speedFactor1) % MAX_SPEED;
-      if (tick1 <= speedFactor1)
-      {
-        servo1Resting = true;
-      }
-    }
-
-    // Servo 2 resting logic
-    if (servo2Resting)
-    {
-      servo2RestTick++;
-      if (servo2RestTick >= servo2DeadTime)
-      {
-        servo2Resting = false;
-        servo2RestTick = 0;
-      }
-    }
-    else
-    {
-      float norm2 = (float)tick2 / (float)MAX_SPEED;
-      float angle2 = wiggleByBearing(MAX_ANGLE, 90, norm2);
-      myservo2.writeAngle(angle2);
-      tick2 = (tick2 + speedFactor2) % MAX_SPEED;
-      if (tick2 <= speedFactor2)
-      {
-        servo2Resting = true;
-      }
-    }
-
-    // Servo 3 resting logic
-    if (servo3Resting)
-    {
-      servo3RestTick++;
-      if (servo3RestTick >= servo3DeadTime)
-      {
-        servo3Resting = false;
-        servo3RestTick = 0;
-      }
-    }
-    else
-    {
-      float norm3 = (float)tick3 / (float)MAX_SPEED;
-      float angle3 = wiggleByBearing(MAX_ANGLE, 90, norm3);
-      myservo3.writeAngle(angle3);
-      tick3 = (tick3 + speedFactor3) % MAX_SPEED;
-      if (tick3 <= speedFactor3)
-      {
-        servo3Resting = true;
-      }
-    }
-
-    // Servo 4 resting logic
-    if (servo4Resting)
-    {
-      servo4RestTick++;
-      if (servo4RestTick >= servo4DeadTime)
-      {
-        servo4Resting = false;
-        servo4RestTick = 0;
-      }
-    }
-    else
-    {
-      float norm4 = (float)tick4 / (float)MAX_SPEED;
-      float angle4 = wiggleByBearing(MAX_ANGLE, 90, norm4);
-      myservo4.writeAngle(angle4);
-      tick4 = (tick4 + speedFactor4) % MAX_SPEED;
-      if (tick4 <= speedFactor4)
-      {
-        servo4Resting = true;
-      }
-    }
-
     delay(SERVO_DELAY);
   }
 }
