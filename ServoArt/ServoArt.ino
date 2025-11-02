@@ -61,49 +61,38 @@ void loop() {
   // CONFIG VARS
   const int MAX_ANGLE = 270; // degrees
   const int MAX_SPEED = 1000; // higher is slower
-  const int SERVO_DELAY = 2;  // ms, tune based on physical testing
+  const int LOOP_DELAY_MS = 2;  // ms, tune based on physical testing
 
+  /**
+   * Servos are either running or resting.
+   *
+   * Running: Every tick,
+   */
   struct ServoState {
+    DS3240Servo *servo;
     int tick;
     bool isResting;
     int restCounter;
-    DS3240Servo *servo;
-    int speedFactor;
-    int restDuration;
   };
 
   ServoState servoStates[4] = {
-    // tick, isResting, restCounter, servo, speedFactor, restDuration
-    {0, false, 0, &myservo1, 1, 100},
-    {10, false, 0, &myservo2, 2, 75},
-    {20, false, 0, &myservo3, 3, 50},
-    {30, false, 0, &myservo4, 2, 125}
+    // servo, tick
+    {&myservo1, 0},
+    {&myservo2, 0},
+    {&myservo3, 0},
+    {&myservo4, 0}
   };
 
   while (true) {
     for (int i = 0; i < 4; ++i) {
       ServoState &state = servoStates[i];
-      if (state.isResting) {
-        state.restCounter++;
+      state.tick++;
+      state.tick%= MAX_SPEED;
 
-        bool doneResting = (state.restCounter >= state.restDuration);
-        if (doneResting) {
-          state.isResting = false;
-          state.restCounter = 0;
-        }
-      } else {
-        state.tick++;
-        state.tick%= MAX_SPEED;
-
-        float norm = (float)state.tick / (float)MAX_SPEED;
-        float angle = wiggleByBearing(MAX_ANGLE, 90, norm);
-        state.servo->writeAngle(angle);
-
-        if (state.tick <= state.speedFactor) {
-          state.isResting = true;
-        }
-      }
+      float norm = (float) state.tick / (float) MAX_SPEED;
+      float angle = wiggleByBearing(MAX_ANGLE, 90, norm);
+      state.servo->writeAngle(angle);
     }
-    delay(SERVO_DELAY);
+    delay(LOOP_DELAY_MS);
   }
 }
