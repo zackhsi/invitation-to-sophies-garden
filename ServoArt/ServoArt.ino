@@ -38,13 +38,11 @@ void setup()
   myservo4.attach(12); // Servo4 exists on Digital Signal Port 12
 }
 
-float easeInOutSine(float x)
-{
+float easeInOutSine(float x) {
   return -(cos(M_PI * 2 * x) - 1) / 2;
 }
 
-float wiggle(float startAngle, float endAngle, float normalizedTick)
-{
+float wiggle(float startAngle, float endAngle, float normalizedTick) {
   // Normalized tick goes from 0 to 1
   float eased = easeInOutSine(normalizedTick);
   float easedAngle = startAngle + (endAngle - startAngle) * eased;
@@ -59,52 +57,50 @@ float wiggleByBearing(float servoMaxAngle, float angleWidth, float normalizedTic
   return wiggle(startAngle, endAngle, normalizedTick);
 }
 
-void loop()
-{
+void loop() {
   // CONFIG VARS
   const int MAX_ANGLE = 270; // degrees
   const int MAX_SPEED = 1000; // higher is slower
   const int SERVO_DELAY = 2;  // ms, tune based on physical testing
 
-  struct ServoState
-  {
+  struct ServoState {
     int tick;
-    bool resting;
-    int restTick;
+    bool isResting;
+    int restCounter;
     DS3240Servo *servo;
     int speedFactor;
-    int deadTime;
+    int restDuration;
   };
 
   ServoState servoStates[4] = {
-      {0, false, 0, &myservo1, 1, 100},
-      {10, false, 0, &myservo2, 2, 75},
-      {20, false, 0, &myservo3, 3, 50},
-      {30, false, 0, &myservo4, 2, 125}};
+    // tick, isResting, restCounter, servo, speedFactor, restDuration
+    {0, false, 0, &myservo1, 1, 100},
+    {10, false, 0, &myservo2, 2, 75},
+    {20, false, 0, &myservo3, 3, 50},
+    {30, false, 0, &myservo4, 2, 125}
+  };
 
-  while (true)
-  {
-    for (int i = 0; i < 4; ++i)
-    {
+  while (true) {
+    for (int i = 0; i < 4; ++i) {
       ServoState &state = servoStates[i];
-      if (state.resting)
-      {
-        state.restTick++;
-        if (state.restTick >= state.deadTime)
-        {
-          state.resting = false;
-          state.restTick = 0;
+      if (state.isResting) {
+        state.restCounter++;
+
+        bool doneResting = (state.restCounter >= state.restDuration);
+        if (doneResting) {
+          state.isResting = false;
+          state.restCounter = 0;
         }
-      }
-      else
-      {
+      } else {
+        state.tick++;
+        state.tick%= MAX_SPEED;
+
         float norm = (float)state.tick / (float)MAX_SPEED;
         float angle = wiggleByBearing(MAX_ANGLE, 90, norm);
         state.servo->writeAngle(angle);
-        state.tick = (state.tick + state.speedFactor) % MAX_SPEED;
-        if (state.tick <= state.speedFactor)
-        {
-          state.resting = true;
+
+        if (state.tick <= state.speedFactor) {
+          state.isResting = true;
         }
       }
     }
