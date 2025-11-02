@@ -57,31 +57,26 @@ float wiggleByBearing(float servoMaxAngle, float angleWidth, float normalizedTic
   return wiggle(startAngle, endAngle, normalizedTick);
 }
 
+struct ServoState {
+  DS3240Servo *servo;
+  int tick;
+  bool isResting;
+  int restCounter;
+};
+
+ServoState servoStates[4] = {
+  // servo, tick
+  {&myservo1, 0},
+  {&myservo2, 0},
+  {&myservo3, 0},
+  {&myservo4, 0}
+};
+
 void loop() {
   // CONFIG VARS
   const int MAX_ANGLE = 270; // degrees
   const int MAX_SPEED = 1000; // higher is slower
   const int LOOP_DELAY_MS = 2;  // ms, tune based on physical testing
-
-  /**
-   * Servos are either running or resting.
-   *
-   * Running: Every tick,
-   */
-  struct ServoState {
-    DS3240Servo *servo;
-    int tick;
-    bool isResting;
-    int restCounter;
-  };
-
-  ServoState servoStates[4] = {
-    // servo, tick
-    {&myservo1, 0},
-    {&myservo2, 0},
-    {&myservo3, 0},
-    {&myservo4, 0}
-  };
 
   while (true) {
     for (int i = 0; i < 4; ++i) {
