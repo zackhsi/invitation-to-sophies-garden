@@ -26,8 +26,7 @@ private:
     return bottom + per_angle * angle;
   }
 
-  float angleFromTick(int tick)
-  {
+  float angleFromTick(int tick) {
     // normalizedTick goes from 0 to 1
     float normalizedTick = (float) tick / TICKS_IN_ARC;
 
@@ -35,6 +34,10 @@ private:
     float easedNormalizedTick = cos(2 * M_PI * normalizedTick) / 2 + .5;
 
     return ARC_START_DEGREES + ARC_LENGTH_DEGREES * easedNormalizedTick;
+  }
+
+  void writeAngle(int angle) {
+    writeMicroseconds(angle_to_ms(angle));
   }
 
 public:
@@ -45,11 +48,6 @@ public:
     ticker%= TICKS_IN_ARC;
     writeAngle(angleFromTick(ticker));
   }
-
-  void writeAngle(int angle) {
-    writeMicroseconds(angle_to_ms(angle));
-  }
-
 };
 
 DS3240Servo servo;
