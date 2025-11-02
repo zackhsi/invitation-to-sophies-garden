@@ -22,20 +22,14 @@ public:
   }
 };
 
-DS3240Servo myservo1;
-DS3240Servo myservo2;
-DS3240Servo myservo3;
-DS3240Servo myservo4;
+DS3240Servo servo;
 
 void setup()
 {
   Serial.begin(9600);
   Serial.println("Hello, Arduino!");
 
-  myservo1.attach(9);  // Servo1 exists on Digital Signal Port 9
-  myservo2.attach(10); // Servo2 exists on Digital Signal Port 10
-  myservo3.attach(11); // Servo3 exists on Digital Signal Port 11
-  myservo4.attach(12); // Servo4 exists on Digital Signal Port 12
+  servo.attach(9);  // servo exists on Digital Signal Port 9
 }
 
 float easeInOutSine(float x) {
@@ -60,17 +54,9 @@ float wiggleByBearing(float servoMaxAngle, float angleWidth, float normalizedTic
 struct ServoState {
   DS3240Servo *servo;
   int tick;
-  bool isResting;
-  int restCounter;
 };
 
-ServoState servoStates[4] = {
-  // servo, tick
-  {&myservo1, 0},
-  {&myservo2, 0},
-  {&myservo3, 0},
-  {&myservo4, 0}
-};
+ServoState servoState = {&servo, 0};
 
 void loop() {
   // CONFIG VARS
@@ -79,15 +65,13 @@ void loop() {
   const int LOOP_DELAY_MS = 2;  // ms, tune based on physical testing
 
   while (true) {
-    for (int i = 0; i < 4; ++i) {
-      ServoState &state = servoStates[i];
-      state.tick++;
-      state.tick%= MAX_SPEED;
+    servoState.tick++;
+    servoState.tick%= MAX_SPEED;
 
-      float norm = (float) state.tick / (float) MAX_SPEED;
-      float angle = wiggleByBearing(MAX_ANGLE, 90, norm);
-      state.servo->writeAngle(angle);
-    }
+    float norm = (float) servoState.tick / (float) MAX_SPEED;
+    float angle = wiggleByBearing(MAX_ANGLE, 90, norm);
+    servoState.servo->writeAngle(angle);
+
     delay(LOOP_DELAY_MS);
   }
 }
