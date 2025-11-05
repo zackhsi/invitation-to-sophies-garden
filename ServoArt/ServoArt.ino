@@ -50,12 +50,10 @@ DS3240Servo servo;
 
 void setup() {
   Serial.begin(9600);
-  servo.attach(9);  // Digital Signal Port 9
+  servo.attach(11);  // Digital Signal Port 11
 }
 
 void loop() {
-  while (true) {
-    servo.tick();
-    delay(LOOP_DELAY_MS);
-  }
+  servo.tick();
+  delay(LOOP_DELAY_MS);
 }
