@@ -48,12 +48,43 @@ public:
 
 DS3240Servo servo;
 
+// HC-SR04T Ultrasonic Presence / Distance Sensor Example
+const int TRIG_PIN = 9;     // change to your trigger pin
+const int ECHO_PIN = 10;    // change to your echo pin
+
+long durationUS;
+float distanceCM;
+
+void ultrasonicTick() {
+  // send a short pulse to trigger the sensor
+  digitalWrite(TRIG_PIN, LOW);
+  delayMicroseconds(2);
+  digitalWrite(TRIG_PIN, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(TRIG_PIN, LOW);
+
+  // measure echo pulse width
+  durationUS = pulseIn(ECHO_PIN, HIGH, 30000);  // timeout ~30ms
+
+  // convert time to distance in cm
+  distanceCM = (durationUS * 0.0343) / 2.0;
+
+  // print result
+  Serial.print("Distance: ");
+  Serial.print(distanceCM, 2);
+  Serial.println(" cm");
+}
+
 void setup() {
   Serial.begin(9600);
+  pinMode(ECHO_PIN, INPUT); // RX
+  pinMode(TRIG_PIN, OUTPUT); // TX
   servo.attach(11);  // Digital Signal Port 11
 }
 
 void loop() {
-  servo.tick();
-  delay(LOOP_DELAY_MS);
+  // servo.tick();
+  // delay(LOOP_DELAY_MS);
+  ultrasonicTick();
+  delay(100);
 }
