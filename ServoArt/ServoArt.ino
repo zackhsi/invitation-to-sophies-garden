@@ -15,9 +15,9 @@ private:
   static constexpr float ARC_START_DEGREES = MAX_ANGLE / 2.0 - ARC_LENGTH_DEGREES / 2.0;
   int ticker = 0;
 
-  float angleFromTick(int tick) {
+  float angleFromTick(int ticker, int ticksInArc) {
     // normalizedTick goes from 0 to 1
-    float normalizedTick = (float) tick / TICKS_IN_ARC;
+    float normalizedTick = (float) ticker / ticksInArc;
 
     // Project normalizedTick to a sin wave that oscillates between 0 and 1.
     float easedNormalizedTick = cos(2 * M_PI * normalizedTick) / 2 + .5;
@@ -41,8 +41,8 @@ public:
 
   void tick() {
     ticker++;
-    ticker%= TICKS_IN_ARC;
-    writeAngle(angleFromTick(ticker));
+    ticker %= TICKS_IN_ARC;
+    writeAngle(angleFromTick(ticker, TICKS_IN_ARC));
   }
 };
 
