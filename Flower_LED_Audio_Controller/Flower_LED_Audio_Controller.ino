@@ -51,7 +51,8 @@ const int servoPin[] = { 41, 39 };
 // declare variables
 int distance, brightness, servoSpeed[2];
 bool detect, lastDetect, servoDirection[2];
-uint8_t ledState, currentLed, runSpeed, pulseSpeed, currentAngle[2], servoAngle[2];
+uint8_t ledState, currentLed, runSpeed, pulseSpeed, servoAngle[2];
+int currentAngle[2] = { 500, 500 };
 unsigned long lastLedTime, lastServoTime[2], lastUpdateTime;
 
 // declare objects
@@ -130,15 +131,16 @@ void loop() {
 
     // sweep servos front and back
     for (int i = 0; i < 2; i++) {
-      if (millis() - lastServoTime[i] > servoSpeed[i]) {
+      // move every 1ms
+      if (millis() - lastServoTime[i] > 1) {
         if (servoDirection[i] == FORWARD) {
-          currentAngle[i]++;
-          if (currentAngle[i] >= servoAngle[i]) {
+          currentAngle[i]+=servoSpeed[i];
+          if (currentAngle[i] + servoSpeed[i] >= servoAngle[i]) {
             servoDirection[i] = REVERSE;
           }
         } else {
-          currentAngle[i]--;
-          if (currentAngle[i] == 0) {
+          currentAngle[i]-=servoSpeed[i];
+          if (currentAngle[i] - servoSpeed[i] <= 0) {
             servoDirection[i] = FORWARD;
           }
         }
@@ -146,8 +148,8 @@ void loop() {
         lastServoTime[i] = millis();
       }
     }
-    servo1.write(currentAngle[0]);
-    servo2.write(currentAngle[1]);
+    servo1.writeMicroseconds(currentAngle[0]);
+    servo2.writeMicroseconds(currentAngle[1]);
   }
   // no one detected
   else {
@@ -230,10 +232,10 @@ void Reset_Variables() {
 
 void Read_Potentiometers() {
   // read raw values from potentiometers, then map value to lower and upper limits
-  servoAngle[0] = map(analogRead(controlPin[SERVO1_ANGLE]), 0, 4095, 0, 180);
-  servoSpeed[0] = map(analogRead(controlPin[SERVO1_SPEED]), 0, 4095, 1000, 0);
-  servoAngle[1] = map(analogRead(controlPin[SERVO2_ANGLE]), 0, 4095, 0, 180);
-  servoSpeed[1] = map(analogRead(controlPin[SERVO2_SPEED]), 0, 4095, 1000, 0);
+  servoAngle[0] = map(analogRead(controlPin[SERVO1_ANGLE]), 0, 4095, 500, 1500);
+  servoSpeed[0] = map(analogRead(controlPin[SERVO1_SPEED]), 0, 4095, 0, 5);
+  servoAngle[1] = map(analogRead(controlPin[SERVO2_ANGLE]), 0, 4095, 500, 1500);
+  servoSpeed[1] = map(analogRead(controlPin[SERVO2_SPEED]), 0, 4095, 0, 5);
   runSpeed = map(analogRead(controlPin[LED_RUN_SPEED]), 0, 4095, 255, 1);
   pulseSpeed = map(analogRead(controlPin[LED_PULSE_SPEED]), 0, 4095, 1, 255);
 }
