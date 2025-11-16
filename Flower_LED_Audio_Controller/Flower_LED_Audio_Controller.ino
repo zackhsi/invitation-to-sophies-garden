@@ -51,8 +51,9 @@ const int servoPin[] = { 41, 39 };
 // declare variables
 int distance, brightness, servoSpeed[2];
 bool detect, lastDetect, servoDirection[2];
-uint8_t ledState, currentLed, runSpeed, pulseSpeed, servoAngle[2];
-int currentAngle[2] = { 500, 500 };
+uint8_t ledState, currentLed, runSpeed, pulseSpeed;
+int servoAngle[2];
+int currentAngle[2] = { MIN_PULSE, MIN_PULSE };
 unsigned long lastLedTime, lastServoTime[2], lastUpdateTime;
 
 // declare objects
@@ -62,6 +63,9 @@ VL53L1X sensor;
 Servo servo1, servo2;
 
 void setup() {
+
+  // for debug logs
+  Serial.begin(9600);
   // initialize UART for DFPlayer
   Serial1.begin(9600, SERIAL_8N1, serial1RxPin, serial1TxPin);
 
@@ -106,8 +110,8 @@ void setup() {
 }
 
 void loop() {
-  // read every 10ms to prevent overload
-  if (millis() - lastUpdateTime > 10) {
+  // read every 500ms to prevent overload
+  if (millis() - lastUpdateTime > 500) {
     Read_Potentiometers();
     distance = sensor.read();
     // make sure reading is valid
@@ -129,27 +133,29 @@ void loop() {
       myDFPlayer.start();
     }
 
-    // sweep servos front and back
-    for (int i = 0; i < 2; i++) {
-      // move every 1ms
-      if (millis() - lastServoTime[i] > 1) {
-        if (servoDirection[i] == FORWARD) {
-          currentAngle[i]+=servoSpeed[i];
-          if (currentAngle[i] + servoSpeed[i] >= servoAngle[i]) {
-            servoDirection[i] = REVERSE;
+    // sweep servos front and back once the light run is complete
+    if (ledState == FADE_OUT || ledState == FADE_IN) {
+      for (int i = 0; i < 2; i++) {
+        // move every 1ms
+        if (millis() - lastServoTime[i] >= 0) {
+          if (servoDirection[i] == FORWARD) {
+            currentAngle[i]+=servoSpeed[i];
+            if (currentAngle[i] + servoSpeed[i] >= servoAngle[i]) {
+              servoDirection[i] = REVERSE;
+            }
+          } else {
+            currentAngle[i]-=servoSpeed[i];
+            if (currentAngle[i] - servoSpeed[i] <= MIN_PULSE) {
+              servoDirection[i] = FORWARD;
+            }
           }
-        } else {
-          currentAngle[i]-=servoSpeed[i];
-          if (currentAngle[i] - servoSpeed[i] <= 0) {
-            servoDirection[i] = FORWARD;
-          }
-        }
 
-        lastServoTime[i] = millis();
+          lastServoTime[i] = millis();
+        }
       }
+      servo1.writeMicroseconds(currentAngle[0]);
+      servo2.writeMicroseconds(currentAngle[1]);
     }
-    servo1.writeMicroseconds(currentAngle[0]);
-    servo2.writeMicroseconds(currentAngle[1]);
   }
   // no one detected
   else {
@@ -158,7 +164,7 @@ void loop() {
       ledState = IDLE;
 
       // pause music
-      myDFPlayer.pause();
+      myDFPlayer.stop();
 
       Reset_Variables();
     }
